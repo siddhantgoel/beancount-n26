@@ -1,4 +1,5 @@
 import datetime
+import time
 from textwrap import dedent
 
 import pytest
@@ -99,6 +100,22 @@ def test_extract_single_transaction(importer, filename):
     """,
         transactions,
     )
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="needs time.tzset()")
+def test_date_does_not_depend_on_local_time_zone(importer, filename, monkeypatch):
+    """\
+    "Date","Payee","Account number","Transaction type","Payment reference","Category","Amount (EUR)","Amount (Foreign Currency)","Type Foreign Currency","Exchange Rate"
+    "2019-10-10","Muster GmbH","DE99999999999999999999","Outgoing Transfer","Muster payment","Miscellaneous","-12.34","","",""
+    """
+
+    with monkeypatch.context() as patch:
+        patch.setenv("TZ", "Asia/Tokyo")
+        time.tzset()
+        date = importer.date(filename)
+    time.tzset()
+
+    assert date == datetime.date(2019, 10, 10)
 
 
 def test_extract_multiple_transactions(importer, filename):
