@@ -193,7 +193,7 @@ class N26Importer(Importer):
     def _parse_date(self, entry):
         return (
             datetime.strptime(entry[self._translate("date")], "%Y-%m-%d")
-            .astimezone(ZoneInfo("Europe/Berlin"))
+            .replace(tzinfo=ZoneInfo("Europe/Berlin"))
             .date()
         )
 
